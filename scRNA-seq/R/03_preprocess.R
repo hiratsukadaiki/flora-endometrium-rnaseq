@@ -1,0 +1,11 @@
+source("R/00_common.R")
+x <- readRDS(objfile("02_merged_counts"))
+x <- NormalizeData(x, normalization.method = "LogNormalize", scale.factor = 10000)
+x <- FindVariableFeatures(x, selection.method = "vst", nfeatures = 2000)
+x <- ScaleData(x, features = VariableFeatures(x))
+x <- RunPCA(x, features = VariableFeatures(x), npcs = 50, seed.use = 1234)
+wt(data.frame(gene = VariableFeatures(x)), "03_variable_features")
+wt(data.frame(gene = rownames(Loadings(x, "pca")), Loadings(x, "pca")), "03_PCA_loadings")
+
+saveRDS(x, objfile("03_pca"))
+session("03")
